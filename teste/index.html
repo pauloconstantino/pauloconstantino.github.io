@@ -1,0 +1,307 @@
+<!doctype html>
+<html lang="pt-PT">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="color-scheme" content="light dark">
+<title>Teste: estás pronto para o crédito? · Paulo Constantino</title>
+<meta name="author" content="Paulo Constantino">
+<meta name="robots" content="noindex, nofollow">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Poppins:wght@400;500;600;700&display=swap">
+<link rel="stylesheet" href="../comum.css">
+<style>
+/* Uma pergunta por ecrã, respostas com um toque (estilo quiz de Instagram).
+   Nenhum valor de taxa, prestação estimada ou TAEG: só os intervalos que a pessoa escolhe. */
+.topo-q{display:flex;align-items:center;gap:12px}
+.barra-prog{flex:1;height:6px;border-radius:3px;background:var(--line);overflow:hidden}
+.barra-prog i{display:block;height:100%;width:0;background:var(--accent);border-radius:3px;transition:width .3s}
+.contador{font-size:.9rem;color:var(--muted);font-weight:500;white-space:nowrap}
+.q h2{font-size:1.35rem;line-height:1.25;color:var(--deep)}
+.q .ajuda{color:var(--muted)}
+.respostas{display:grid;gap:10px}
+.resp{appearance:none;font:inherit;font-size:1.02rem;text-align:left;border:1.5px solid var(--line);background:var(--surface);color:var(--ink);border-radius:12px;padding:14px 16px;min-height:56px;cursor:pointer;display:flex;align-items:center;justify-content:space-between;gap:10px}
+.resp:hover{border-color:var(--accent)}
+.resp[aria-pressed="true"]{border-color:var(--accent);background:var(--accent-soft);font-weight:600}
+.resp .ok{width:22px;height:22px;border-radius:50%;border:1.5px solid var(--line);flex:none;display:grid;place-items:center;font-size:.8rem}
+.resp[aria-pressed="true"] .ok{background:var(--accent);border-color:var(--accent);color:var(--on-accent)}
+.acoes{display:flex;gap:10px;justify-content:space-between;align-items:center;flex-wrap:wrap}
+.anim{animation:entra .25s ease-out}
+@keyframes entra{from{opacity:0;transform:translateY(8px)}to{opacity:1;transform:none}}
+
+.caminho{appearance:none;border:1.5px solid var(--line);background:var(--surface);color:var(--ink);border-radius:14px;padding:18px;text-align:left;font:inherit;cursor:pointer;display:grid;gap:4px}
+.caminho strong{font-size:1.1rem;font-weight:600;color:var(--deep)}
+.caminho small{color:var(--muted);font-size:.95rem}
+.caminho:hover{border-color:var(--accent);background:var(--accent-soft)}
+
+.veredito{display:grid;gap:8px;padding:18px;border-radius:14px;background:var(--accent-soft)}
+.veredito h2{font-size:1.45rem;color:var(--deep)}
+.ind{display:grid;gap:14px}
+.item{display:grid;grid-template-columns:14px minmax(0,1fr);gap:12px;align-items:start}
+.luz{width:14px;height:14px;border-radius:50%;margin-top:6px}
+.v{background:#2E8B57}.a{background:#E0A100}.r{background:#C0392B}
+.item b{display:block}
+.item p{color:var(--muted)}
+.passos{margin:0;padding-left:1.2em;display:grid;gap:6px}
+.field{display:grid;gap:6px}
+.field label{font-weight:600}
+.opc{font-weight:400;color:var(--muted)}
+input[type=text],input[type=tel],select{font:inherit;font-size:16px;color:var(--ink);background:var(--surface);border:1.5px solid var(--line);border-radius:10px;padding:11px 13px;min-height:48px;width:100%}
+.chk{display:flex;gap:10px;align-items:flex-start;cursor:pointer}
+.chk input{width:22px;height:22px;margin:2px 0 0;accent-color:var(--accent);flex:none}
+.err{color:var(--bad);font-weight:500}
+.resumo{background:var(--bg);border:1px solid var(--line);border-radius:10px;padding:14px;font:inherit;font-size:.95rem;white-space:pre-wrap;word-break:break-word;margin:0}
+.voltar{font-size:1rem;color:var(--accent-ink);text-decoration:none}
+@media (prefers-reduced-motion:reduce){.anim{animation:none}}
+</style>
+</head>
+<body>
+<main class="wrap">
+
+  <header style="display:grid;gap:16px">
+    <div class="brand">
+      <div class="avatar" data-base="../" aria-hidden="true"></div>
+      <p class="who"><b data-c="nome"></b><span data-c="funcao"></span><small data-c="loja"></small></p>
+      <img class="logo-ds" src="../img/logo-dsic.png" alt="DS Intermediários de Crédito" width="56" height="56">
+    </div>
+    <p class="ident" id="ident"></p>
+  </header>
+
+  <!-- Início -->
+  <section class="card anim" id="inicio">
+    <h1>Estás pronto para o crédito?</h1>
+    <p class="lede">Responde com um toque a umas perguntas rápidas (2 minutos) e vê logo o que está bem e o que convém preparar. Não pedimos dados pessoais para veres o resultado.</p>
+    <button class="caminho" type="button" data-cam="casa"><strong>🏠 Quero comprar ou construir casa</strong><small>Vê se estás preparado(a) para pedir crédito habitação</small></button>
+    <button class="caminho" type="button" data-cam="creditos"><strong>💳 Já tenho créditos e quero rever</strong><small>Vê quanto do teu rendimento já vai para prestações</small></button>
+    <a class="voltar" href="../">← Só quero os contactos do Paulo</a>
+  </section>
+
+  <!-- Pergunta -->
+  <section class="card" id="pergunta" hidden>
+    <div class="topo-q"><div class="barra-prog" aria-hidden="true"><i id="prog"></i></div><span class="contador" id="contador"></span></div>
+    <div class="q anim" id="q"></div>
+    <div class="acoes"><button class="btn link" type="button" id="antes">← Voltar</button><button class="btn" type="button" id="seguinte" hidden>Continuar</button></div>
+  </section>
+
+  <!-- Resultado -->
+  <section class="card" id="resultado" hidden>
+    <div class="veredito anim"><p class="passo">O teu resultado</p><h2 id="v-tit"></h2><p id="v-txt"></p></div>
+    <div class="ind" id="ind"></div>
+    <div><h2 style="margin-bottom:8px">Próximos passos</h2><ol class="passos" id="passos"></ol></div>
+    <p class="fine">É uma indicação geral, com base nas tuas respostas. Não é uma simulação, uma pré-aprovação nem uma recomendação de produto. A decisão de conceder crédito é sempre da instituição de crédito.</p>
+
+    <div class="card" style="background:var(--bg)">
+      <h2>Queres que veja o teu caso?</h2>
+      <p class="fine">Envia-me o resultado por mensagem e respondo-te assim que puder, sem compromisso.</p>
+      <div class="field"><label for="nome">Como te chamas?</label><input type="text" id="nome" autocomplete="given-name" maxlength="40" placeholder="Primeiro nome"></div>
+      <div class="field"><label for="tel">Telemóvel</label><input type="tel" id="tel" inputmode="tel" autocomplete="tel" placeholder="912 345 678"></div>
+      <div class="field"><label for="quando">Melhor altura para te contactar <span class="opc">(opcional)</span></label>
+        <select id="quando"><option value="">Indiferente</option><option>Manhã</option><option>Hora de almoço</option><option>Fim da tarde</option><option>À noite</option></select></div>
+      <label class="chk"><input type="checkbox" id="cons"><span>Autorizo ser contactado(a) sobre este pedido de crédito</span></label>
+      <p class="err" id="err-env" role="alert" hidden></p>
+      <button class="btn full" id="preparar" type="button">Preparar mensagem</button>
+      <div id="envio" hidden style="display:grid;gap:10px">
+        <pre class="resumo" id="resumo"></pre>
+        <a class="btn full" id="wa" target="_blank" rel="noopener noreferrer" href="#" hidden>Enviar por WhatsApp</a>
+        <a class="btn ghost full" id="mail" href="#" hidden>Enviar por email</a>
+        <button class="btn ghost full" id="copiar" type="button">Copiar mensagem</button>
+        <p class="fine" id="copiado" role="status" hidden></p>
+      </div>
+    </div>
+    <a class="btn ghost full" href="../simulacao/">Prefiro pedir já uma simulação →</a>
+    <div class="acoes"><button class="btn link" type="button" id="refazer">Refazer o teste</button><a class="voltar" href="../">Ver os contactos do Paulo</a></div>
+  </section>
+
+  <section class="card legal" aria-labelledby="t-legal">
+    <h2 id="t-legal">Informação legal sobre o intermediário de crédito</h2>
+    <div class="legal-txt" id="legal-txt"></div>
+  </section>
+
+  <footer>
+    <p class="fine" id="rodape-contacto"></p>
+    <p class="fine" data-c="morada"></p>
+  </footer>
+</main>
+
+<script src="../config.js"></script>
+<script src="../comum.js"></script>
+<script>
+{
+const C = window.CFG, $ = id => document.getElementById(id);
+const esc = t => String(t).replace(/[&<>"]/g, c => ({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c]));
+
+/* Intervalos: [texto, valor médio usado só para a indicação] */
+const REND = [["Até 1 000 €",800],["1 000 € a 1 500 €",1250],["1 500 € a 2 000 €",1750],["2 000 € a 3 000 €",2500],["Mais de 3 000 €",3500]];
+
+const PERGUNTAS = {
+  casa: [
+    {id:"fim", t:"É para comprar ou para construir?", op:["Comprar casa","Construir casa"]},
+    {id:"prim", t:"Vai ser a tua primeira casa, para viveres?", op:["Sim","Não"]},
+    {id:"fase", t:"Em que fase estás?", op:["Ainda estou a ver casas","Já tenho casa ou terreno em vista","Já fiz proposta ou contrato-promessa"]},
+    {id:"idade", t:"Que idade tem o titular mais novo?", op:["Até 35 anos","36 a 45 anos","46 a 55 anos","Mais de 55 anos"]},
+    {id:"prof", t:"Qual é a tua situação profissional?", ajuda:"De quem tem o rendimento principal.", op:["Contrato sem termo","Contrato a termo","Independente há mais de 2 anos","Independente há menos de 2 anos","Outra"]},
+    {id:"ant", t:"Há quanto tempo estás no trabalho atual?", op:["Menos de 1 ano","1 a 2 anos","Mais de 2 anos"]},
+    {id:"rend", t:"Quanto entra por mês, líquido?", ajuda:"Soma de quem vai ficar no crédito.", op:REND.map(r=>r[0])},
+    {id:"prest", t:"Quanto pagas já por mês em prestações?", ajuda:"Créditos, cartões, leasing.", op:["Nada","Até 100 €","100 € a 250 €","250 € a 500 €","Mais de 500 €"]},
+    {id:"valor", t:"Quanto custa, mais ou menos, a casa que procuras?", op:["Até 150 mil €","150 a 250 mil €","250 a 350 mil €","Mais de 350 mil €"]},
+    {id:"poup", t:"Quanto tens poupado para a entrada e despesas?", op:["Menos de 10 mil €","10 a 25 mil €","25 a 50 mil €","Mais de 50 mil €"]},
+    {id:"hist", t:"Tens ou tiveste prestações em atraso?", op:["Não","Sim, mas já resolvi","Sim, ainda por resolver","Não sei"]}
+  ],
+  creditos: [
+    {id:"tipos", t:"Que créditos tens hoje?", ajuda:"Podes escolher vários.", multi:true, op:["Crédito pessoal","Crédito automóvel","Cartão de crédito","Crédito habitação","Outro"]},
+    {id:"quantos", t:"Quantos créditos e cartões tens, ao todo?", op:["1","2","3","4 ou mais"]},
+    {id:"total", t:"Quanto pagas por mês, somando todas as prestações?", op:["Até 200 €","200 € a 400 €","400 € a 700 €","700 € a 1 000 €","Mais de 1 000 €"]},
+    {id:"rend", t:"Quanto entra por mês em casa, líquido?", op:REND.map(r=>r[0])},
+    {id:"casa", t:"Tens casa própria?", op:["Sim, com crédito habitação","Sim, sem crédito","Não"]},
+    {id:"atr", t:"Tens alguma prestação em atraso?", op:["Não","Sim","Prefiro falar pessoalmente"]},
+    {id:"obj", t:"O que gostavas de conseguir?", ajuda:"Podes escolher vários.", multi:true, op:["Pagar menos por mês","Juntar tudo num só","Rever o crédito habitação","Dinheiro para obras ou outro objetivo","Só perceber a minha situação"]}
+  ]
+};
+const MEDIO = {
+  rend: Object.fromEntries(REND),
+  prest: {"Nada":0,"Até 100 €":75,"100 € a 250 €":175,"250 € a 500 €":375,"Mais de 500 €":600},
+  valor: {"Até 150 mil €":120000,"150 a 250 mil €":200000,"250 a 350 mil €":300000,"Mais de 350 mil €":420000},
+  poup: {"Menos de 10 mil €":6000,"10 a 25 mil €":17500,"25 a 50 mil €":37500,"Mais de 50 mil €":60000},
+  total: {"Até 200 €":150,"200 € a 400 €":300,"400 € a 700 €":550,"700 € a 1 000 €":850,"Mais de 1 000 €":1150}
+};
+
+let cam = null, i = 0, R = {}, msgBase = "";
+const ECRAS = ["inicio","pergunta","resultado"];
+const mostrar = id => { ECRAS.forEach(e => $(e).hidden = e !== id); window.scrollTo({top: $(id).offsetTop - 16, behavior:"smooth"}); };
+
+document.querySelectorAll("[data-cam]").forEach(b => b.onclick = () => { cam = b.dataset.cam; i = 0; R = {}; mostrar("pergunta"); desenha(); });
+$("refazer").onclick = () => mostrar("inicio");
+$("antes").onclick = () => { if (i === 0) mostrar("inicio"); else { i--; desenha(); } };
+$("seguinte").onclick = () => avanca();
+
+function desenha(){
+  const L = PERGUNTAS[cam], p = L[i], esc_ = R[p.id];
+  $("prog").style.width = (i / L.length * 100) + "%";
+  $("contador").textContent = `${i+1} de ${L.length}`;
+  const q = $("q"); q.classList.remove("anim"); void q.offsetWidth; q.classList.add("anim");
+  q.innerHTML = `<h2 id="qt">${esc(p.t)}</h2>${p.ajuda?`<p class="ajuda">${esc(p.ajuda)}</p>`:""}
+    <div class="respostas" role="group" aria-labelledby="qt">${p.op.map((o,k)=>{
+      const on = p.multi ? (esc_||[]).includes(o) : esc_ === o;
+      return `<button type="button" class="resp" data-k="${k}" aria-pressed="${on}"><span>${esc(o)}</span>${p.multi?'<span class="ok" aria-hidden="true">✓</span>':""}</button>`;}).join("")}</div>`;
+  q.style.display = "grid"; q.style.gap = "14px";
+  $("seguinte").hidden = !p.multi;
+  $("seguinte").disabled = p.multi && !(esc_ && esc_.length);
+  q.querySelectorAll(".resp").forEach(b => b.onclick = () => {
+    const o = p.op[+b.dataset.k];
+    if (p.multi){
+      const s = new Set(R[p.id] || []); s.has(o) ? s.delete(o) : s.add(o); R[p.id] = [...s];
+      b.setAttribute("aria-pressed", s.has(o)); $("seguinte").disabled = !s.size;
+    } else {
+      R[p.id] = o; q.querySelectorAll(".resp").forEach(x => x.setAttribute("aria-pressed", x === b));
+      setTimeout(avanca, 220);
+    }
+  });
+}
+function avanca(){
+  if (i < PERGUNTAS[cam].length - 1){ i++; desenha(); }
+  else { $("prog").style.width = "100%"; (cam === "casa" ? resCasa : resCreditos)(); }
+}
+
+function pinta(tit, txt, itens, passos){
+  $("v-tit").textContent = tit; $("v-txt").textContent = txt;
+  $("ind").innerHTML = itens.map(it => `<div class="item"><span class="luz ${it.c}" aria-hidden="true"></span><div>
+    <b>${esc(it.t)} · ${it.c==="v"?"bom":it.c==="a"?"atenção":"a preparar"}</b><p>${esc(it.d)}</p></div></div>`).join("");
+  $("passos").innerHTML = passos.map(p => `<li>${esc(p)}</li>`).join("");
+  $("envio").hidden = true; $("err-env").hidden = true;
+  mostrar("resultado");
+}
+function veredito(itens){
+  const r = itens.filter(x=>x.c==="r").length, a = itens.filter(x=>x.c==="a").length;
+  if (r === 0 && a <= 1) return ["Bom ponto de partida", "O teu caso parece bem encaminhado. O passo seguinte é comparar propostas de vários bancos."];
+  if (r <= 1) return ["Estás perto", "Há pontos a preparar, mas muitos resolvem-se com tempo e organização. Vale a pena falarmos."];
+  return ["Convém preparar primeiro", "Há algumas coisas a tratar antes de pedir crédito. Posso ajudar-te a perceber por onde começar."];
+}
+const resumoRespostas = () => PERGUNTAS[cam].map(p => `${p.t} ${Array.isArray(R[p.id]) ? R[p.id].join(", ") : R[p.id]}`);
+
+function resCasa(){
+  const rend = MEDIO.rend[R.rend], prest = MEDIO.prest[R.prest], pc = prest / rend * 100;
+  const pe = MEDIO.poup[R.poup] / MEDIO.valor[R.valor] * 100;
+  const jovem = R.idade === "Até 35 anos" && R.prim === "Sim" && R.fim === "Comprar casa";
+  const itens = [], passos = [];
+
+  const cR = pc <= 10 ? "v" : pc <= 25 ? "a" : "r";
+  itens.push({t:"Rendimento livre", c:cR, d: R.prest === "Nada"
+    ? "Não tens outras prestações: tens margem para a prestação da casa."
+    : `Cerca de ${Math.round(pc)}% do que entra já vai para prestações. O banco soma a nova prestação às que já tens, por isso quanto mais livre estiver o rendimento, melhor.`});
+  if (cR !== "v") passos.push("Evita fazer novos créditos (carro, mobília, cartões) até à escritura e, se der, liquida os mais pequenos.");
+
+  let cE = pe >= 20 ? "v" : pe >= 10 ? "a" : "r"; if (cE === "r" && jovem) cE = "a";
+  itens.push({t:"Entrada e despesas", c:cE, d:"Em regra, os bancos financiam até 90% da habitação própria, e ainda há impostos, escritura e registos a pagar." +
+    (jovem ? " Como tens até 35 anos e é a primeira casa, podes ter acesso a apoios para jovens na entrada e nos impostos: confirmo contigo se se aplicam." : "")});
+  if (cE !== "v") passos.push(jovem ? "Pergunta-me pelos apoios para jovens até 35 anos na compra da primeira casa." : "Junta o máximo possível para a entrada e guarda uma margem para impostos e escritura.");
+
+  const cP = (R.prof === "Contrato sem termo" || R.prof === "Independente há mais de 2 anos") && R.ant !== "Menos de 1 ano" ? "v"
+           : (R.prof === "Independente há menos de 2 anos" || R.prof === "Outra") ? "r" : "a";
+  itens.push({t:"Estabilidade profissional", c:cP, d: cP === "v" ? "É o que os bancos gostam de ver."
+    : "Os bancos olham para a estabilidade do rendimento: pode ser preciso mostrar mais histórico ou juntar um segundo titular."});
+  if (cP !== "v") passos.push("Guarda os recibos de vencimento e as declarações de IRS dos últimos anos: ajudam a mostrar a estabilidade.");
+
+  const cH = R.hist === "Não" ? "v" : R.hist === "Sim, ainda por resolver" ? "r" : "a";
+  itens.push({t:"Historial no Banco de Portugal", c:cH, d:
+    R.hist === "Não" ? "Sem atrasos: ótimo sinal para o banco."
+    : R.hist === "Não sei" ? "Consulta o teu Mapa de Responsabilidades de Crédito no Portal do Cliente Bancário (é gratuito): é o que o banco vai ver."
+    : R.hist === "Sim, mas já resolvi" ? "Atrasos já resolvidos pesam menos, mas o banco vai perguntar. Convém ter os comprovativos."
+    : "Atrasos por resolver costumam travar a aprovação. O primeiro passo é regularizar."});
+  if (cH !== "v") passos.push("Consulta o teu Mapa de Responsabilidades de Crédito no Portal do Cliente Bancário e vê o que lá aparece.");
+
+  if (R.fase === "Já fiz proposta ou contrato-promessa") passos.unshift("Já fizeste proposta ou contrato-promessa: fala comigo quanto antes, porque os prazos até à escritura contam.");
+  passos.push("Envia-me o resultado: comparo propostas dos bancos com quem a loja trabalha e explico-te as diferenças.");
+  const [tit, txt] = veredito(itens);
+  msgBase = [`Olá ${C.nome.split(" ")[0]}, fiz o teste do crédito habitação. Resultado: ${tit}.`, "", ...resumoRespostas()].join("\n");
+  pinta(tit, txt, itens, passos);
+}
+
+function resCreditos(){
+  const pc = MEDIO.total[R.total] / MEDIO.rend[R.rend] * 100;
+  const n = R.quantos === "4 ou mais" ? 4 : +R.quantos;
+  const temCH = (R.tipos||[]).includes("Crédito habitação") || R.casa === "Sim, com crédito habitação";
+  const consumo = (R.tipos||[]).includes("Crédito habitação") ? n - 1 : n;
+  const itens = [], passos = [];
+
+  itens.push({t:"Peso das prestações", c: pc <= 35 ? "v" : pc <= 50 ? "a" : "r",
+    d: `Cerca de ${Math.round(pc)}% do que entra em casa vai para prestações. ` + (pc <= 35 ? "Estás num nível confortável." : pc <= 50 ? "Sobra pouca margem para imprevistos." : "Mais de metade do rendimento vai para prestações: é um sinal para agir já.")});
+  itens.push({t:"Número de créditos", c: consumo <= 1 ? "v" : consumo <= 3 ? "a" : "r",
+    d: consumo <= 1 ? "Poucos créditos de consumo: fácil de gerir."
+     : "Juntar tudo num só pode simplificar e baixar a prestação, mas também pode alongar o prazo e aumentar o custo total. Tem de ser bem analisado."});
+  if (consumo >= 2) passos.push("Junta os extratos ou declarações de dívida de cada crédito: é com eles que se vê se juntar compensa.");
+  itens.push({t:"Prestações em atraso", c: R.atr === "Não" ? "v" : R.atr === "Sim" ? "r" : "a",
+    d: R.atr === "Não" ? "Tudo em dia: isso abre mais portas." : R.atr === "Sim" ? "O mais importante é agir cedo, antes de a situação piorar." : "Combinado, falamos disso pessoalmente."});
+  if (R.atr === "Sim") passos.unshift("Fala já com o teu banco: quando há atrasos, o banco tem de te propor soluções. Eu ajudo-te a perceber as opções.");
+  if (temCH) passos.push("Tens crédito habitação: vale a pena rever as condições e os seguros associados.");
+  passos.push("Envia-me o resultado: analiso os teus créditos e explico-te, com números, se mudar compensa ou não.");
+  const [tit, txt] = veredito(itens);
+  msgBase = [`Olá ${C.nome.split(" ")[0]}, fiz o teste para rever os meus créditos. Resultado: ${tit}.`, "", ...resumoRespostas()].join("\n");
+  pinta(tit, txt, itens, passos);
+}
+
+/* Envio */
+$("preparar").onclick = () => {
+  const nome = $("nome").value.trim(), tel = $("tel").value.trim(), q = $("quando").value, falta = [];
+  if (!nome) falta.push("o nome");
+  if (tel.replace(/\D/g,"").length < 9) falta.push("o telemóvel");
+  if (!$("cons").checked) falta.push("a autorização para te contactar");
+  $("err-env").textContent = falta.length ? "Falta indicar: " + falta.join(", ") + "." : ""; $("err-env").hidden = !falta.length;
+  if (falta.length) return;
+  const L = [msgBase, "", `Nome: ${nome}`, `Telemóvel: ${tel} (autorizou o contacto)`];
+  if (q) L.push(`Melhor altura para contactar: ${q.toLowerCase()}`);
+  const texto = L.join("\n");
+  $("resumo").textContent = texto;
+  if (C.whatsapp){ $("wa").href = `https://wa.me/${C.whatsapp}?text=${encodeURIComponent(texto)}`; $("wa").hidden = false; }
+  if (C.email){ $("mail").href = `mailto:${C.email}?subject=${encodeURIComponent("Resultado do teste de crédito")}&body=${encodeURIComponent(texto)}`; $("mail").hidden = false; }
+  $("envio").hidden = false; $("copiado").hidden = true;
+  $("envio").scrollIntoView({behavior:"smooth",block:"center"});
+};
+$("copiar").onclick = () => {
+  const t = $("resumo").textContent, ok = () => { $("copiado").textContent = "Mensagem copiada."; $("copiado").hidden = false; };
+  const sel = () => { const r = document.createRange(); r.selectNodeContents($("resumo")); const s = getSelection(); s.removeAllRanges(); s.addRange(r);
+    $("copiado").textContent = "Texto selecionado. Toca em Copiar."; $("copiado").hidden = false; };
+  try { navigator.clipboard.writeText(t).then(ok, sel); } catch(_) { sel(); }
+};
+}
+</script>
+</body>
+</html>

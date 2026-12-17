@@ -1,0 +1,270 @@
+<!doctype html>
+<html lang="pt-PT">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="color-scheme" content="light dark">
+<title>Pedido de simulação de crédito · Paulo Constantino</title>
+<meta name="author" content="Paulo Constantino">
+<meta name="robots" content="noindex, nofollow">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Poppins:wght@400;500;600;700&display=swap">
+<link rel="stylesheet" href="../comum.css">
+<style>
+.progresso{display:flex;gap:6px}
+.progresso span{flex:1;height:4px;border-radius:2px;background:var(--line)}
+.progresso span.on{background:var(--accent)}
+.tipos{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+.tipo{appearance:none;border:1.5px solid var(--line);background:var(--surface);color:var(--ink);border-radius:10px;padding:12px;text-align:left;font:inherit;cursor:pointer;display:grid;gap:2px;min-width:0;min-height:70px}
+.tipo strong{font-weight:600;font-size:.98rem}
+.tipo small{color:var(--muted);font-size:.85rem;line-height:1.35}
+.tipo:hover{border-color:var(--accent)}
+.tipo[aria-pressed="true"]{border-color:var(--accent);background:var(--accent-soft)}
+form{display:grid;gap:20px}
+.field{display:grid;gap:6px;min-width:0}
+.field label,legend{font-weight:600;font-size:1rem}
+.opc{font-weight:400;color:var(--muted)}
+fieldset{border:0;padding:0;margin:0;min-width:0;display:grid;gap:10px}
+legend{padding:0;margin-bottom:2px}
+input[type=text],input[type=tel],input[type=email],input[type=number],select,textarea{font:inherit;font-size:16px;color:var(--ink);background:var(--surface);border:1.5px solid var(--line);border-radius:10px;padding:11px 13px;min-height:48px;width:100%;min-width:0}
+textarea{min-height:90px;resize:vertical}
+.opts{display:flex;flex-wrap:wrap;gap:8px}
+.opt{position:relative}
+.opt input{position:absolute;opacity:0;width:1px;height:1px}
+.opt .lab{display:inline-flex;align-items:center;min-height:48px;padding:10px 16px;border:1.5px solid var(--line);background:var(--surface);border-radius:10px;cursor:pointer;font-size:.95rem}
+.opt input:checked + .lab{border-color:var(--accent);background:var(--accent-soft);font-weight:600}
+.opt input:focus-visible + .lab{outline:2px solid var(--accent);outline-offset:2px}
+.err{color:var(--bad);font-size:1rem;font-weight:500}
+.acoes{display:flex;gap:10px;justify-content:space-between;align-items:center;flex-wrap:wrap}
+.resumo{background:var(--bg);border:1px solid var(--line);border-radius:10px;padding:14px;font:inherit;font-size:.95rem;white-space:pre-wrap;word-break:break-word;margin:0}
+.aviso{background:var(--accent-soft);border-radius:10px;padding:12px 14px;font-size:1rem}
+details.docs summary{cursor:pointer;font-weight:600;color:var(--accent-ink)}
+details.docs ul{margin:8px 0 0;padding-left:1.15em;display:grid;gap:3px;color:var(--muted)}
+.voltar{font-size:1rem;color:var(--accent-ink);text-decoration:none}
+@media (max-width:380px){.tipos{grid-template-columns:1fr}}
+</style>
+</head>
+<body>
+<main class="wrap">
+
+  <header style="display:grid;gap:16px">
+    <div class="brand">
+      <div class="avatar" data-base="../" aria-hidden="true"></div>
+      <p class="who"><b data-c="nome"></b><span data-c="funcao"></span><small data-c="loja"></small></p>
+      <img class="logo-ds" src="../img/logo-dsic.png" alt="DS Intermediários de Crédito" width="56" height="56">
+    </div>
+    <p class="ident" id="ident"></p>
+    <h1>Pedido de simulação de crédito</h1>
+    <p class="lede">Escolhe o tipo de crédito e responde ao essencial. Depois de analisar o teu caso, contacto-te com as propostas possíveis, sem compromisso.</p>
+  </header>
+  <a class="voltar" href="../teste/">← Ainda não sabes? Faz primeiro o teste</a>
+
+  <div class="progresso" aria-hidden="true"><span id="p1" class="on"></span><span id="p2"></span><span id="p3"></span><span id="p4"></span></div>
+
+  <section class="card" id="s1">
+    <p class="passo">Passo 1 de 4</p>
+    <h2>Que tipo de crédito procuras?</h2>
+    <div class="tipos" id="tipos"></div>
+    <div class="acoes"><span></span><button class="btn" id="n1" type="button" disabled>Continuar</button></div>
+  </section>
+
+  <section class="card" id="s2" hidden>
+    <p class="passo">Passo 2 de 4</p>
+    <h2 id="s2t">Sobre o crédito</h2>
+    <p class="hint">Valores aproximados chegam. Se não souberes algum dado, deixa em branco.</p>
+    <p class="aviso">Não indiques aqui o NIF nem dados bancários, nem envies documentos. Isso trata-se depois, em segurança, se avançares.</p>
+    <form id="f2" novalidate></form>
+    <details class="docs"><summary>Que documentos costumam ser pedidos?</summary><ul id="docs"></ul></details>
+    <div class="acoes"><button class="btn link" type="button" data-back="1">Voltar</button><button class="btn" id="n2" type="button">Continuar</button></div>
+  </section>
+
+  <section class="card" id="s3" hidden>
+    <p class="passo">Passo 3 de 4</p>
+    <h2>Sobre ti e como preferes ser contactado(a)</h2>
+    <form id="f3" novalidate>
+      <div class="field"><label for="titulares">Quantas pessoas ficam no crédito e que idades têm?</label><input type="text" id="titulares" placeholder="Ex.: 2 pessoas, 34 e 36 anos"></div>
+      <fieldset><legend>Situação profissional <span class="opc">(opcional)</span></legend>
+        <div class="opts" id="prof"></div></fieldset>
+      <div class="field"><label for="rend">Rendimento líquido mensal de quem fica no crédito <span class="opc">(opcional, aproximado)</span></label><input type="text" id="rend" placeholder="Ex.: 2 300 € (os dois)"></div>
+      <div class="field"><label for="nome">Como te chamas?</label><input type="text" id="nome" autocomplete="given-name" maxlength="40" placeholder="Primeiro nome"></div>
+      <div class="field"><label for="tel">Telemóvel</label><input type="tel" id="tel" inputmode="tel" autocomplete="tel" placeholder="912 345 678"></div>
+      <fieldset><legend>Preferes</legend>
+        <div class="opts">
+          <label class="opt"><input type="radio" name="via" value="WhatsApp" checked><span class="lab">WhatsApp</span></label>
+          <label class="opt"><input type="radio" name="via" value="Chamada"><span class="lab">Chamada</span></label>
+          <label class="opt"><input type="radio" name="via" value="Email"><span class="lab">Email</span></label>
+        </div>
+      </fieldset>
+      <div class="field" id="campo-email" hidden><label for="email">Email</label><input type="email" id="email" autocomplete="email" placeholder="nome@exemplo.pt"></div>
+      <div class="field"><label for="quando">Melhor altura para te contactar <span class="opc">(opcional)</span></label>
+        <select id="quando"><option value="">Indiferente</option><option>Manhã</option><option>Hora de almoço</option><option>Fim da tarde</option><option>À noite</option></select></div>
+      <label class="opt"><input type="checkbox" id="cons"><span class="lab">Autorizo ser contactado(a) sobre este pedido de crédito</span></label>
+      <p class="err" id="e3" role="alert" hidden></p>
+    </form>
+    <div class="acoes"><button class="btn link" type="button" data-back="2">Voltar</button><button class="btn" id="n3" type="button">Ver resumo</button></div>
+  </section>
+
+  <section class="card" id="s4" hidden>
+    <p class="passo">Passo 4 de 4</p>
+    <h2>Confirme e envie</h2>
+    <p class="fine">O pedido segue por mensagem, a partir do teu telemóvel. Esta página não guarda nenhum dado.</p>
+    <pre class="resumo" id="resumo"></pre>
+    <a class="btn full" id="wa" target="_blank" rel="noopener noreferrer" href="#" hidden>Enviar por WhatsApp</a>
+    <a class="btn ghost full" id="mail" href="#" hidden>Enviar por email</a>
+    <button class="btn ghost full" id="copiar" type="button">Copiar pedido</button>
+    <p class="fine" id="copiado" role="status" hidden>Pedido copiado.</p>
+    <p class="fine">Pedir esta simulação não te obriga a nada. As condições finais só são conhecidas depois da análise e da decisão da instituição de crédito.</p>
+    <div class="acoes"><button class="btn link" type="button" data-back="3">Voltar e corrigir</button><span></span></div>
+  </section>
+
+  <section class="card legal" aria-labelledby="t-legal">
+    <h2 id="t-legal">Informação legal sobre o intermediário de crédito</h2>
+    <div class="legal-txt" id="legal-txt"></div>
+  </section>
+
+  <footer>
+    <p class="fine" id="rodape-contacto"></p>
+    <p class="fine" data-c="morada"></p>
+  </footer>
+</main>
+
+<script src="../config.js"></script>
+<script src="../comum.js"></script>
+<script>
+const C = window.CFG, $ = id => document.getElementById(id);
+
+const TIPOS = {
+  habitacao:{nome:"Compra de casa",desc:"Crédito habitação",titulo:"Sobre a casa",campos:[
+    ["fim","Para que é a casa?","pills",{op:["Habitação própria e permanente","Segunda habitação","Para arrendar"]}],
+    ["escolhida","Já tens casa escolhida?","pills",{op:["Sim","Ainda estou a procurar"]}],
+    ["valor","Valor da casa (aprox.)","text",{ph:"Ex.: 220 000 €"}],
+    ["entrada","Quanto tens para a entrada e despesas?","text",{opc:1,ph:"Ex.: 30 000 €"}],
+    ["local","Concelho da casa","text",{opc:1,ph:"Ex.: Alcobaça"}]
+  ],docs:["Documento de identificação dos titulares","Últimos recibos de vencimento","Última declaração de IRS e nota de liquidação","Mapa de Responsabilidades de Crédito (Banco de Portugal)","Extratos bancários recentes","Documentos da casa (caderneta predial, certidão permanente) quando já houver casa escolhida"]},
+
+  construcao:{nome:"Construção",desc:"Construir casa própria",titulo:"Sobre a construção",campos:[
+    ["terreno","Já tens terreno?","pills",{op:["Sim, já é meu","Estou a comprar","Ainda não"]}],
+    ["projeto","Projeto de arquitetura","pills",{op:["Aprovado","Em aprovação","Ainda não tenho"]}],
+    ["obra","Valor estimado da obra","text",{ph:"Ex.: 180 000 €"}],
+    ["vterreno","Valor do terreno (aprox.)","text",{opc:1,ph:"Ex.: 40 000 €"}],
+    ["local","Concelho","text",{opc:1,ph:"Ex.: Alcobaça"}]
+  ],docs:["Documento de identificação dos titulares","Últimos recibos de vencimento e IRS","Mapa de Responsabilidades de Crédito (Banco de Portugal)","Documentos do terreno (caderneta predial, certidão permanente)","Projeto aprovado, licença de construção e orçamento da obra"]},
+
+  transferencia:{nome:"Transferência",desc:"Mudar o crédito habitação de banco",titulo:"Sobre o crédito que já tem",campos:[
+    ["banco","Banco atual","text"],
+    ["divida","Quanto falta pagar (aprox.)","text",{ph:"Ex.: 120 000 €"}],
+    ["anos","Anos que faltam","number",{ph:"Ex.: 28"}],
+    ["prest","Prestação atual por mês","text",{opc:1,ph:"Ex.: 520 €"}],
+    ["mot","O que gostavas de mudar?","check",{op:["Baixar a prestação","Mudar o tipo de taxa","Juntar dinheiro para obras","Rever os seguros","Ainda não sei"]}]
+  ],docs:["Documento de identificação dos titulares","Recibos de vencimento e IRS","Mapa de Responsabilidades de Crédito (Banco de Portugal)","Declaração de dívida do banco atual","Caderneta predial e certidão permanente da casa"]},
+
+  consolidado:{nome:"Consolidação",desc:"Juntar vários créditos num só",titulo:"Sobre os créditos que tem",campos:[
+    ["quais","Que créditos tens hoje?","check",{op:["Crédito pessoal","Crédito automóvel","Cartões de crédito","Crédito habitação","Outro"]}],
+    ["total","Quanto deves no total (aprox.)","text",{ph:"Ex.: 25 000 €"}],
+    ["soma","Quanto pagas por mês, somando tudo","text",{ph:"Ex.: 650 €"}],
+    ["casa","Tens casa própria?","pills",{op:["Sim, com crédito","Sim, sem crédito","Não"]}],
+    ["atraso","Tens alguma prestação em atraso?","pills",{op:["Não","Sim","Prefiro falar pessoalmente"]}]
+  ],docs:["Documento de identificação","Recibos de vencimento e IRS","Mapa de Responsabilidades de Crédito (Banco de Portugal)","Declarações de dívida ou extratos dos créditos atuais"]},
+
+  pessoal:{nome:"Crédito pessoal",desc:"Educação, saúde, equipamentos…",titulo:"Sobre o crédito pessoal",campos:[
+    ["fim","Para que é?","pills",{op:["Educação","Saúde","Equipamentos","Férias ou evento","Outro"]}],
+    ["valor","Quanto precisas (aprox.)","text",{ph:"Ex.: 8 000 €"}],
+    ["prazo","Em quantos anos gostavas de pagar?","number",{opc:1,ph:"Ex.: 5"}]
+  ],docs:["Documento de identificação","Recibos de vencimento e IRS","Comprovativo de morada","Orçamento ou fatura pró-forma, se tiver"]},
+
+  automovel:{nome:"Automóvel",desc:"Carro novo ou usado",titulo:"Sobre o carro",campos:[
+    ["estado","O carro é","pills",{op:["Novo","Usado"]}],
+    ["vendedor","Compra a","pills",{op:["Stand","Particular","Ainda não sei"]}],
+    ["valor","Valor do carro (aprox.)","text",{ph:"Ex.: 18 000 €"}],
+    ["entrada","Entrada ou retoma (aprox.)","text",{opc:1,ph:"Ex.: 3 000 €"}]
+  ],docs:["Documento de identificação e carta de condução","Recibos de vencimento e IRS","Comprovativo de morada","Fatura pró-forma ou dados do carro"]},
+
+  obras:{nome:"Obras em casa",desc:"Remodelação, painéis, cozinha…",titulo:"Sobre as obras",campos:[
+    ["tipo","Que obras?","text",{ph:"Ex.: telhado e janelas"}],
+    ["valor","Valor do orçamento (aprox.)","text",{ph:"Ex.: 15 000 €"}],
+    ["casa","A casa é tua?","pills",{op:["Sim, com crédito habitação","Sim, sem crédito","Não"]}]
+  ],docs:["Documento de identificação","Recibos de vencimento e IRS","Orçamento das obras","Documentos da casa, se for caso disso"]},
+
+  outro:{nome:"Outro",desc:"Explica-me o que precisas",titulo:"Diz-me o que precisas",campos:[
+    ["desc","O que procuras?","area",{ph:"Ex.: quero saber se consigo comprar casa no próximo ano"}]
+  ],docs:["Depende do caso: explico-te quando falarmos."]}
+};
+const PROF = ["Contrato sem termo","Contrato a termo","Independente","Reformado(a)","Outra"];
+
+let tipo = null;
+const box = $("tipos");
+Object.entries(TIPOS).forEach(([k,t]) => {
+  const b = document.createElement("button"); b.type="button"; b.className="tipo"; b.setAttribute("aria-pressed","false");
+  b.innerHTML = `<strong>${t.nome}</strong><small>${t.desc}</small>`;
+  b.onclick = () => { tipo=k; box.querySelectorAll(".tipo").forEach(x=>x.setAttribute("aria-pressed", x===b)); $("n1").disabled=false; };
+  box.appendChild(b);
+});
+$("prof").innerHTML = PROF.map((v,i)=>`<label class="opt"><input type="checkbox" name="prof" value="${v}"><span class="lab">${v}</span></label>`).join("");
+
+function campoHTML([id,label,t,o={}]){
+  const fid="c-"+id, opc=o.opc?' <span class="opc">(opcional)</span>':"", ph=o.ph?` placeholder="${o.ph}"`:"";
+  if(t==="pills"||t==="check"){
+    const ty=t==="pills"?"radio":"checkbox";
+    return `<fieldset><legend>${label}${opc}</legend><div class="opts">${o.op.map(v=>
+      `<label class="opt"><input type="${ty}" name="${fid}" value="${v}"><span class="lab">${v}</span></label>`).join("")}</div></fieldset>`;
+  }
+  if(t==="area") return `<div class="field"><label for="${fid}">${label}${opc}</label><textarea id="${fid}"${ph}></textarea></div>`;
+  return `<div class="field"><label for="${fid}">${label}${opc}</label><input type="${t}" id="${fid}"${ph}${t==="number"?' inputmode="numeric"':""}></div>`;
+}
+function valor([id,,t]){
+  const fid="c-"+id;
+  if(t==="pills"||t==="check") return [...document.querySelectorAll(`[name="${fid}"]:checked`)].map(i=>i.value).join(", ");
+  const el=$(fid); return el?el.value.trim():"";
+}
+function ir(n){
+  [1,2,3,4].forEach(i=>{$("s"+i).hidden=i!==n; $("p"+i).classList.toggle("on", i<=n);});
+  $("s"+n).scrollIntoView({behavior:"smooth",block:"start"});
+}
+document.querySelectorAll("[data-back]").forEach(b=>b.onclick=()=>ir(+b.dataset.back));
+const via = () => document.querySelector('[name="via"]:checked').value;
+document.querySelectorAll('[name="via"]').forEach(r=>r.onchange=()=>{$("campo-email").hidden = via()!=="Email";});
+
+$("n1").onclick = () => {
+  const t=TIPOS[tipo]; $("s2t").textContent=t.titulo;
+  const f=$("f2"); if(f.dataset.t!==tipo){ f.innerHTML=t.campos.map(campoHTML).join(""); f.dataset.t=tipo; }
+  $("docs").innerHTML = t.docs.map(d=>`<li>${d}</li>`).join("");
+  ir(2);
+};
+$("n2").onclick = () => ir(3);
+
+$("n3").onclick = () => {
+  const nome=$("nome").value.trim(), tel=$("tel").value.trim(), mail=$("email").value.trim(), e=$("e3");
+  const falta=[];
+  if(!nome) falta.push("o nome");
+  if(tel.replace(/\D/g,"").length<9) falta.push("o telemóvel");
+  if(via()==="Email" && !/^\S+@\S+\.\S+$/.test(mail)) falta.push("o email");
+  if(!$("cons").checked) falta.push("a autorização para te contactarmos");
+  e.textContent = falta.length ? "Falta indicar: "+falta.join(", ")+"." : ""; e.hidden=!falta.length; if(falta.length) return;
+
+  const t=TIPOS[tipo];
+  const linhas=t.campos.map(c=>{const v=valor(c); return v?`${c[1].trim()}: ${v}`:null}).filter(Boolean);
+  const prof=[...document.querySelectorAll('[name="prof"]:checked')].map(i=>i.value).join(", ");
+  const tit=$("titulares").value.trim(), rend=$("rend").value.trim(), q=$("quando").value;
+  const L=[`Olá ${C.nome.split(" ")[0]}, gostava de uma simulação de crédito: ${t.nome}.`, "", ...(linhas.length?linhas:["(sem detalhes)"]), ""];
+  if(tit) L.push(`Pessoas no crédito: ${tit}`);
+  if(prof) L.push(`Situação profissional: ${prof}`);
+  if(rend) L.push(`Rendimento líquido mensal: ${rend}`);
+  L.push("", `Nome: ${nome}`, `Telemóvel: ${tel} (autorizou o contacto)`, `Contacto preferido: ${via()}`);
+  if(via()==="Email") L.push(`Email: ${mail}`);
+  if(q) L.push(`Melhor altura para contactar: ${q.toLowerCase()}`);
+  const texto=L.join("\n");
+  $("resumo").textContent=texto;
+  if(C.whatsapp){ $("wa").href=`https://wa.me/${C.whatsapp}?text=${encodeURIComponent(texto)}`; $("wa").hidden=false; }
+  if(C.email){ $("mail").href=`mailto:${C.email}?subject=${encodeURIComponent("Pedido de simulação – "+t.nome)}&body=${encodeURIComponent(texto)}`; $("mail").hidden=false; }
+  $("copiado").hidden=true;
+  ir(4);
+};
+
+$("copiar").onclick = () => {
+  const t=$("resumo").textContent, ok=()=>{$("copiado").textContent="Pedido copiado.";$("copiado").hidden=false;};
+  const sel=()=>{const r=document.createRange();r.selectNodeContents($("resumo"));const s=getSelection();s.removeAllRanges();s.addRange(r);
+    $("copiado").textContent="Texto selecionado. Toca em Copiar.";$("copiado").hidden=false;};
+  try{navigator.clipboard.writeText(t).then(ok,sel);}catch(_){sel();}
+};
+</script>
+</body>
+</html>
