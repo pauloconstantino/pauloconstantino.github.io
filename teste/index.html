@@ -170,6 +170,9 @@ const mostrar = id => { ECRAS.forEach(e => $(e).hidden = e !== id); window.scrol
 
 document.querySelectorAll("[data-cam]").forEach(b => b.onclick = () => { cam = b.dataset.cam; i = 0; R = {}; mostrar("pergunta"); desenha(); });
 $("refazer").onclick = () => mostrar("inicio");
+/* Atalhos do Linktree: #casa e #creditos abrem logo o caminho certo */
+{ const h = location.hash.slice(1);
+  if (h === "casa" || h === "creditos") { cam = h; i = 0; R = {}; ECRAS.forEach(e => $(e).hidden = e !== "pergunta"); setTimeout(desenha, 0); } }
 $("antes").onclick = () => { if (i === 0) mostrar("inicio"); else { i--; desenha(); } };
 $("seguinte").onclick = () => avanca();
 
