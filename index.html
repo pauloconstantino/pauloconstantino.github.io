@@ -58,8 +58,9 @@
       <a class="cont" id="b-ig" target="_blank" rel="noopener"><span class="ic">
         <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><rect x="2" y="2" width="20" height="20" rx="5"/><circle cx="12" cy="12" r="4"/><circle cx="17.5" cy="6.5" r="1" fill="currentColor"/></svg></span><span><b>Instagram</b><small id="t-ig"></small></span></a>
     </div>
-    <button class="btn full" id="b-vcf" type="button">
-      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M16 21v-2a4 4 0 0 0-4-4H6a4 4 0 0 0-4 4v2"/><circle cx="9" cy="7" r="4"/><path d="M19 8v6M22 11h-6"/></svg>Guardar o meu contacto no telemóvel</button>
+    <a class="btn full" id="b-vcf" href="paulo-constantino.vcf" type="text/vcard">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M16 21v-2a4 4 0 0 0-4-4H6a4 4 0 0 0-4 4v2"/><circle cx="9" cy="7" r="4"/><path d="M19 8v6M22 11h-6"/></svg>Guardar o meu contacto no telemóvel</a>
+    <p class="fine" style="text-align:center">Se não abrir, toca nos três pontinhos e escolhe "Abrir no navegador".</p>
   </section>
 
   <section class="card">
@@ -94,20 +95,7 @@
   $("b-ig").href = "https://www.instagram.com/" + C.instagram + "/";
   $("t-wa").textContent = C.telefone; $("t-tel").textContent = C.telefone; $("t-mail").textContent = C.email; $("t-ig").textContent = "@" + C.instagram;
 
-  // Cartão de visita digital (.vcf)
-  $("b-vcf").onclick = () => {
-    const [primeiro, ...resto] = C.nome.split(" ");
-    const L = ["BEGIN:VCARD","VERSION:3.0",`N:${resto.join(" ")};${primeiro};;;`,`FN:${C.nome}`,
-      `ORG:${C.loja}`,`TITLE:${C.funcao}`];
-    if (C.telefone) L.push(`TEL;TYPE=CELL:+${C.whatsapp || "351" + C.telefone.replace(/\D/g,"")}`);
-    if (C.email) L.push(`EMAIL;TYPE=WORK:${C.email}`);
-    L.push(`ADR;TYPE=WORK:;;${C.morada.replace(/,/g,"\\,")};;;;Portugal`);
-    L.push(`URL:${location.href.split("#")[0]}`, `NOTE:${C.firma} – ${C.categoria}\\, registo BdP n.º ${C.registo}`, "END:VCARD");
-    const blob = new Blob([L.join("\r\n")], {type:"text/vcard"});
-    const a = document.createElement("a");
-    a.href = URL.createObjectURL(blob); a.download = "Paulo-Constantino.vcf";
-    document.body.appendChild(a); a.click(); a.remove();
-  };
+  // O botão "Guardar contacto" abre o ficheiro paulo-constantino.vcf (funciona também dentro do Instagram e do Linktree)
 })();
 </script>
 </body>

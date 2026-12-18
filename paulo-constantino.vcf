@@ -1,0 +1,13 @@
+BEGIN:VCARD
+VERSION:3.0
+N:Constantino;Paulo;;;
+FN:Paulo Constantino
+ORG:DS Intermediários de Crédito – Benedita
+TITLE:Gestor de Crédito
+TEL;TYPE=CELL,VOICE:+351918732013
+EMAIL;TYPE=WORK,INTERNET:pauloconstantino@dsicredito.pt
+ADR;TYPE=WORK:;;Rua José Ribeiro de Almeida\, n.º 18;Benedita;;2475-011;Portugal
+URL:https://pauloconstantino.github.io/
+X-SOCIALPROFILE;TYPE=instagram:https://www.instagram.com/pauloconstantino.dsic/
+NOTE:Prática Notável\, Lda – Intermediário de crédito vinculado\, registo no Banco de Portugal n.º 0004374
+END:VCARD
